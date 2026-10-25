@@ -7,4 +7,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../TruancySimulator.Core/TruancySimulator.Core.csproj" />
+  </ItemGroup>
 </Project>
