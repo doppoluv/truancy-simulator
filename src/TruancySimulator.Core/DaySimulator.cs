@@ -16,6 +16,7 @@ public sealed class DaySimulator
         {
             throw new ArgumentException("Нужны правила для всех преподавателей.", nameof(teachers));
         }
+
         this.random = random;
         this.strategy = strategy;
         strategy.Reset();

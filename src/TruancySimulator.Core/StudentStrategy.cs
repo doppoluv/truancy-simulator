@@ -5,7 +5,7 @@ public sealed class StudentStrategy : IStudentStrategy
 
     private readonly TeacherRule[] hypotheses;
     private readonly double[] initialWeights;
-    private readonly double[][] logWeights;
+    private readonly double[][] weights;
 
     public StudentStrategy()
     {
@@ -29,7 +29,7 @@ public sealed class StudentStrategy : IStudentStrategy
 
         hypotheses = rules.ToArray();
         initialWeights = priors.ToArray();
-        logWeights = new double[Semester.SubjectCount][];
+        weights = new double[Semester.SubjectCount][];
         Reset();
     }
 
@@ -37,7 +37,7 @@ public sealed class StudentStrategy : IStudentStrategy
     {
         for (var subject = 0; subject < Semester.SubjectCount; subject++)
         {
-            logWeights[subject] = initialWeights.Select(weight => Math.Log(weight)).ToArray();
+            weights[subject] = initialWeights.Select(weight => Math.Log(weight)).ToArray();
         }
     }
 
@@ -46,7 +46,7 @@ public sealed class StudentStrategy : IStudentStrategy
         double probability = 0;
         for (var i = 0; i < hypotheses.Length; i++)
         {
-            probability += Math.Exp(logWeights[(int)subject][i]) * hypotheses[i].QuestionProbability(yesterday);
+            probability += Math.Exp(weights[(int)subject][i]) * hypotheses[i].QuestionProbability(yesterday);
         }
 
         return probability;
@@ -64,7 +64,7 @@ public sealed class StudentStrategy : IStudentStrategy
     {
         foreach (var subject in Enum.GetValues<Subject>())
         {
-            var subjectWeights = logWeights[(int)subject];
+            var subjectWeights = weights[(int)subject];
 
             for (var i = 0; i < hypotheses.Length; i++)
             {

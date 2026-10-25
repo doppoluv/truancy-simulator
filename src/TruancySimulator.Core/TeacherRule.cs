@@ -19,7 +19,6 @@ public sealed class TeacherRule
         {
             throw new ArgumentOutOfRangeException(nameof(kind), "Неизвестное правило или предмет.");
         }
-
         if (kind == RuleKind.Xor && a == b)
         {
             throw new ArgumentException("Для XOR нужны разные предметы.");
