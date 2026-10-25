@@ -13,7 +13,7 @@ if (args.Length != 0 && (args.Length != 2 || args[0] != "--seed" || !int.TryPars
 var random = new RandomSource(seed);
 var teachers = Enumerable.Range(0, Semester.SubjectCount).Select(_ => TeacherRule.Generate(random)).ToArray();
 var simulator = new SemesterSimulator(teachers, random);
-var result = simulator.Run(new BayesianStudentStrategy());
+var result = simulator.Run(new StudentStrategy());
 
 Console.WriteLine($"Seed: {seed}");
 Console.WriteLine(result.Expelled ? "Статус: студент отчислен." : "Статус: семестр завершён.");

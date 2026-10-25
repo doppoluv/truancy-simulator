@@ -1,6 +1,6 @@
 namespace TruancySimulator;
 
-public sealed class BayesianStudentStrategy : IStudentStrategy
+public sealed class StudentStrategy : IStudentStrategy
 {
     private const double CautionFactor = 2.0;
 
@@ -8,7 +8,7 @@ public sealed class BayesianStudentStrategy : IStudentStrategy
     private readonly double[] initialWeights;
     private readonly double[][] weights;
 
-    public BayesianStudentStrategy()
+    public StudentStrategy()
     {
         var rules = new List<TeacherRule> {new(RuleKind.Random)};
         var priors = new List<double> {1.0 / 3};
