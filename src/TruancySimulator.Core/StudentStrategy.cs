@@ -5,7 +5,7 @@ public sealed class StudentStrategy : IStudentStrategy
 
     private readonly TeacherRule[] hypotheses;
     private readonly double[] initialWeights;
-    private readonly double[][] weights;
+    private readonly double[][] logWeights;
 
     public StudentStrategy()
     {
@@ -29,7 +29,7 @@ public sealed class StudentStrategy : IStudentStrategy
 
         hypotheses = rules.ToArray();
         initialWeights = priors.ToArray();
-        weights = new double[Semester.SubjectCount][];
+        logWeights = new double[Semester.SubjectCount][];
         Reset();
     }
 
@@ -37,7 +37,7 @@ public sealed class StudentStrategy : IStudentStrategy
     {
         for (var subject = 0; subject < Semester.SubjectCount; subject++)
         {
-            weights[subject] = (double[])initialWeights.Clone();
+            logWeights[subject] = initialWeights.Select(weight => Math.Log(weight)).ToArray();
         }
     }
 
@@ -46,7 +46,7 @@ public sealed class StudentStrategy : IStudentStrategy
         double probability = 0;
         for (var i = 0; i < hypotheses.Length; i++)
         {
-            probability += weights[(int)subject][i] * hypotheses[i].QuestionProbability(yesterday);
+            probability += Math.Exp(logWeights[(int)subject][i]) * hypotheses[i].QuestionProbability(yesterday);
         }
 
         return probability;
@@ -55,7 +55,7 @@ public sealed class StudentStrategy : IStudentStrategy
     public bool ShouldAttend(Subject subject, int day, int pleasure, DayObservation yesterday)
     {
         var remainingPies = Semester.Days - day;
-        var threshold = 1.0 / (pleasure + remainingPies + 1);
+        var threshold = 1.0 / ((double)pleasure + remainingPies + 1);
 
         return PredictQuestionProbability(subject, yesterday) >= threshold;
     }
@@ -64,19 +64,22 @@ public sealed class StudentStrategy : IStudentStrategy
     {
         foreach (var subject in Enum.GetValues<Subject>())
         {
-            var subjectWeights = weights[(int)subject];
-            double total = 0;
+            var subjectWeights = logWeights[(int)subject];
 
             for (var i = 0; i < hypotheses.Length; i++)
             {
                 var probability = hypotheses[i].QuestionProbability(yesterday);
-                subjectWeights[i] *= today[subject] ? probability : 1 - probability;
-                total += subjectWeights[i];
+                var likelihood = today[subject] ? probability : 1 - probability;
+                subjectWeights[i] += Math.Log(likelihood);
             }
+
+            var maximum = subjectWeights.Max();
+            var total = subjectWeights.Sum(weight => Math.Exp(weight - maximum));
+            var logTotal = Math.Log(total);
 
             for (var i = 0; i < subjectWeights.Length; i++)
             {
-                subjectWeights[i] /= total;
+                subjectWeights[i] = subjectWeights[i] - maximum - logTotal;
             }
         }
     }
