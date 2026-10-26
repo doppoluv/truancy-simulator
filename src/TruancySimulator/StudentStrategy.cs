@@ -2,7 +2,6 @@ namespace TruancySimulator;
 
 public sealed class StudentStrategy : IStudentStrategy
 {
-    private const double CautionFactor = 2.0;
 
     private readonly TeacherRule[] hypotheses;
     private readonly double[] initialWeights;
@@ -56,7 +55,7 @@ public sealed class StudentStrategy : IStudentStrategy
     public bool ShouldAttend(Subject subject, int day, int pleasure, DayObservation yesterday)
     {
         var remainingPies = Semester.Days - day;
-        var threshold = 1.0 / (CautionFactor * (pleasure + remainingPies + 1));
+        var threshold = 1.0 / (pleasure + remainingPies + 1);
 
         return PredictQuestionProbability(subject, yesterday) >= threshold;
     }
