@@ -16,7 +16,5 @@ public sealed class ConsoleReporter(TextWriter output)
         output.WriteLine(state.Expelled
             ? $"Студент отчислен на дне {state.DaysStarted}. Всё удовольствие обнулено."
             : "Программа остановлена.");
-
-        WriteDay(state);
     }
 }
