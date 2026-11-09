@@ -1,3 +1,3 @@
 namespace TruancySimulator.Hosting;
 
-public sealed record SimulationOptions(TimeSpan DayInterval);
+public sealed record SimulationOptions(TimeSpan DayInterval, int? LastDay = null);

@@ -1,10 +1,10 @@
 namespace TruancySimulator.Hosting;
 
-public sealed class ConsoleReporter(TextWriter output)
+public sealed class ConsoleReporter(TextWriter output, SimulationOptions options)
 {
     public void WriteStart(int seed, bool keyboardAvailable)
     {
-        output.WriteLine("Один день каждые 5 секунд.");
+        output.WriteLine($"Интервал между днями: {options.DayInterval.TotalSeconds} с.");
         output.WriteLine(keyboardAvailable ? "Для остановки нажмите Q, Esc или Ctrl+C." : "Остановка - Ctrl+C.");
     }
 
@@ -15,6 +15,6 @@ public sealed class ConsoleReporter(TextWriter output)
     {
         output.WriteLine(state.Expelled
             ? $"Студент отчислен на дне {state.DaysStarted}. Всё удовольствие обнулено."
-            : "Программа остановлена.");
+            : state.DaysStarted == options.LastDay ? "Семестр завершён." : "Программа остановлена.");
     }
 }

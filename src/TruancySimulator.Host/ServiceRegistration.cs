@@ -4,7 +4,7 @@ namespace TruancySimulator.Hosting;
 
 public static class ServiceRegistration
 {
-    private const double DayInterval = 0.5;
+    public static double DayInterval = 0.5;
 
     public static IServiceCollection AddSimulation(this IServiceCollection services, int seed)
     {
@@ -15,7 +15,13 @@ public static class ServiceRegistration
             provider.GetRequiredService<TeacherRuleFactory>().CreateRules(),
             provider.GetRequiredService<IRandomSource>(),
             provider.GetRequiredService<IStudentStrategy>()));
-        services.AddSingleton(new SimulationOptions(TimeSpan.FromSeconds(DayInterval)));
+
+        return services.AddSimulationWorkers(new SimulationOptions(TimeSpan.FromSeconds(DayInterval)));
+    }
+
+    public static IServiceCollection AddSimulationWorkers(this IServiceCollection services, SimulationOptions options)
+    {
+        services.AddSingleton(options);
         services.AddSingleton<TextWriter>(TextWriter.Synchronized(Console.Out));
         services.AddSingleton<ConsoleReporter>();
         services.AddSingleton<IKeyboardInput, ConsoleKeyboardInput>();
