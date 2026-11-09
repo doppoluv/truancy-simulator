@@ -6,7 +6,8 @@ public sealed class SimulationWorker(
     DaySimulator simulator,
     SimulationOptions options,
     ConsoleReporter reporter,
-    IHostApplicationLifetime lifetime) : BackgroundService
+    IHostApplicationLifetime lifetime,
+    Func<SimulationState, Task>? saveDay = null) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -20,8 +21,13 @@ public sealed class SimulationWorker(
             {
                 token.ThrowIfCancellationRequested();
                 var state = simulator.AdvanceDay();
+
+                if (saveDay is not null) {
+                    await saveDay(state);
+                }
+
                 reporter.WriteDay(state);
-                if (state.Expelled)
+                if (state.Expelled || state.DaysStarted == options.LastDay)
                 {
                     lifetime.StopApplication();
                     return;
