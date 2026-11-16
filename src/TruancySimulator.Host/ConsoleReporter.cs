@@ -2,7 +2,7 @@ namespace TruancySimulator.Hosting;
 
 public sealed class ConsoleReporter(TextWriter output, SimulationOptions options)
 {
-    public void WriteStart(int seed, bool keyboardAvailable)
+    public void WriteStart(bool keyboardAvailable)
     {
         output.WriteLine($"Интервал между днями: {options.DayInterval.TotalSeconds} с.");
         output.WriteLine(keyboardAvailable ? "Для остановки нажмите Q, Esc или Ctrl+C." : "Остановка - Ctrl+C.");

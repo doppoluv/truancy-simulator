@@ -36,7 +36,7 @@ try
     using var host = builder.Build();
     var reporter = host.Services.GetRequiredService<ConsoleReporter>();
     Console.WriteLine($"ID: {session.Id} | Сохранено дней: {simulator.State.DaysStarted}");
-    reporter.WriteStart(session.Seed, !Console.IsInputRedirected);
+    reporter.WriteStart(!Console.IsInputRedirected);
     await host.RunAsync();
 
     if (Environment.ExitCode == 0) {

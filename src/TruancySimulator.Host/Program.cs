@@ -16,7 +16,7 @@ builder.Services.AddSimulation(seed);
 using var host = builder.Build();
 var reporter = host.Services.GetRequiredService<ConsoleReporter>();
 var simulator = host.Services.GetRequiredService<DaySimulator>();
-reporter.WriteStart(seed, !Console.IsInputRedirected);
+reporter.WriteStart(!Console.IsInputRedirected);
 await host.RunAsync();
 
 if (Environment.ExitCode == 0) {
