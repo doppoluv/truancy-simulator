@@ -54,7 +54,7 @@ public sealed class StudentStrategy : IStudentStrategy
 
     public bool ShouldAttend(Subject subject, int day, int pleasure, DayObservation yesterday)
     {
-        var remainingPies = Semester.Days - day;
+        var remainingPies = Math.Max(0, Semester.Days - day);
         var threshold = 1.0 / ((double)pleasure + remainingPies + 1);
 
         return PredictQuestionProbability(subject, yesterday) >= threshold;

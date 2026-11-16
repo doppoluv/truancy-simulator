@@ -124,6 +124,18 @@ public sealed class StudentStrategyTests
     }
 
     [Fact]
+    public void ShouldAttend_AfterHundredDays_DoesNotCountNegativeFuturePies()
+    {
+        var strategy = new StudentStrategy();
+        for (var i = 0; i < 5; i++)
+        {
+            strategy.Observe(DayObservation.Empty, DayObservation.Empty);
+        }
+
+        Assert.True(strategy.ShouldAttend(Subject.Physics, 150, 150, DayObservation.Empty));
+    }
+
+    [Fact]
     public void Reset_AfterLearning_RestoresInitialForecastForEverySubject()
     {
         var strategy = new StudentStrategy();

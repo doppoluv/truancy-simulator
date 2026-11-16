@@ -1,0 +1,66 @@
+x-teacher: &teacher
+  build:
+    context: .
+    target: teacher
+  depends_on:
+    - history
+
+services:
+  history:
+    build:
+      context: .
+      target: history
+    command: ["http://0.0.0.0:8080"]
+    ports:
+      - "127.0.0.1:5100:8080"
+
+  teacher-0:
+    <<: *teacher
+    command: ["0", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5101:8080"
+
+  teacher-1:
+    <<: *teacher
+    command: ["1", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5102:8080"
+
+  teacher-2:
+    <<: *teacher
+    command: ["2", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5103:8080"
+
+  teacher-3:
+    <<: *teacher
+    command: ["3", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5104:8080"
+
+  teacher-4:
+    <<: *teacher
+    command: ["4", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5105:8080"
+
+  teacher-5:
+    <<: *teacher
+    command: ["5", "http://history:8080", "http://0.0.0.0:8080", "${TRUANCY_SEED:-}"]
+    ports:
+      - "127.0.0.1:5106:8080"
+
+  student:
+    build:
+      context: .
+      target: student
+    environment:
+      TRUANCY_TEACHER_URL_TEMPLATE: http://teacher-{subject}:8080/api/questions
+      TRUANCY_DAY_INTERVAL_MS: ${TRUANCY_DAY_INTERVAL_MS:-500}
+    depends_on:
+      - teacher-0
+      - teacher-1
+      - teacher-2
+      - teacher-3
+      - teacher-4
+      - teacher-5

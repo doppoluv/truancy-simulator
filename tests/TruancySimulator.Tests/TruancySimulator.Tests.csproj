@@ -17,6 +17,9 @@
     <Using Include="Xunit" />
     <ProjectReference Include="../../src/TruancySimulator.Core/TruancySimulator.Core.csproj" />
     <ProjectReference Include="../../src/TruancySimulator/TruancySimulator.csproj" />
+    <ProjectReference Include="../../src/TruancySimulator.History/TruancySimulator.History.csproj" />
+    <ProjectReference Include="../../src/TruancySimulator.Teacher/TruancySimulator.Teacher.csproj" />
+    <ProjectReference Include="../../src/TruancySimulator.Student/TruancySimulator.Student.csproj" />
   </ItemGroup>
 
 </Project>

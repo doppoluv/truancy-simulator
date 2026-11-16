@@ -20,12 +20,16 @@ public static class ServiceRegistration
     }
 
     public static IServiceCollection AddSimulationWorkers(this IServiceCollection services, SimulationOptions options)
+        => services.AddSimulationWorkers<SimulationWorker>(options);
+
+    public static IServiceCollection AddSimulationWorkers<TWorker>(this IServiceCollection services, SimulationOptions options)
+        where TWorker : class, Microsoft.Extensions.Hosting.IHostedService
     {
         services.AddSingleton(options);
         services.AddSingleton<TextWriter>(TextWriter.Synchronized(Console.Out));
         services.AddSingleton<ConsoleReporter>();
         services.AddSingleton<IKeyboardInput, ConsoleKeyboardInput>();
-        services.AddHostedService<SimulationWorker>();
+        services.AddHostedService<TWorker>();
         services.AddHostedService<KeyboardWorker>();
 
         return services;
