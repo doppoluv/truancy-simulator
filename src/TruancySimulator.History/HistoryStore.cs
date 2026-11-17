@@ -1,27 +1,59 @@
-using System.Collections.Concurrent;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using TruancySimulator.Http;
 
 namespace TruancySimulator.History;
 
-public sealed class HistoryStore
+public sealed class HistoryStore(IDbContextFactory<HistoryDbContext> contexts)
 {
-    private readonly ConcurrentDictionary<(int Day, Subject Subject), bool> records = new();
-
-    public bool TryGet(int day, Subject subject, out HistoryRecord record)
+    public async Task<HistoryRecord?> TryGetAsync(Guid sessionId, int day, Subject subject,
+        CancellationToken token = default)
     {
-        if (records.TryGetValue((day, subject), out var asked))
-        {
-            record = new HistoryRecord(day, subject, asked);
-            return true;
-        }
+        await using var db = await contexts.CreateDbContextAsync(token);
+        var asked = await db.Records.AsNoTracking()
+            .Where(record => record.SessionId == sessionId && record.Day == day && record.Subject == subject)
+            .Select(record => (bool?)record.Asked)
+            .SingleOrDefaultAsync(token);
 
-        record = default!;
-        return false;
+        return asked is null ? null : new HistoryRecord(sessionId, day, subject, asked.Value);
     }
 
-    public bool TryAdd(HistoryRecord record)
+    public async Task<bool> TryAddAsync(HistoryRecord record, CancellationToken token = default)
     {
-        var key = (record.Day, record.Subject);
-        return records.TryAdd(key, record.Asked) || records.TryGetValue(key, out var existing) && existing == record.Asked;
+        await using var db = await contexts.CreateDbContextAsync(token);
+        var existing = await db.Records.AsNoTracking().SingleOrDefaultAsync(entry =>
+            entry.SessionId == record.SessionId && entry.Day == record.Day
+            && entry.Subject == record.Subject, token);
+        if (existing is not null)
+        {
+            return existing.Asked == record.Asked;
+        }
+
+        db.Records.Add(new HistoryEntry
+        {
+            SessionId = record.SessionId,
+            Day = record.Day,
+            Subject = record.Subject,
+            Asked = record.Asked
+        });
+
+        try
+        {
+            await db.SaveChangesAsync(token);
+            return true;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+            { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            var saved = await TryGetAsync(record.SessionId, record.Day, record.Subject, token);
+            return saved?.Asked == record.Asked;
+        }
+    }
+
+    public async Task<bool> IsDayCompleteAsync(Guid sessionId, int day, CancellationToken token = default)
+    {
+        await using var db = await contexts.CreateDbContextAsync(token);
+        var count = await db.Records.AsNoTracking().CountAsync(record => record.SessionId == sessionId && record.Day == day, token);
+        return count == Semester.SubjectCount;
     }
 }
