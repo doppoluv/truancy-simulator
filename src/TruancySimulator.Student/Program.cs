@@ -34,8 +34,15 @@ try
         }).ToArray();
     }
 
+    var historyAddress = Environment.GetEnvironmentVariable("TRUANCY_HISTORY_URL") ?? "http://localhost:5100/";
+    if (!Uri.TryCreate(historyAddress, UriKind.Absolute, out var historyUrl)
+        || historyUrl.Scheme != Uri.UriSchemeHttp)
+    {
+        throw new InvalidOperationException("TRUANCY_HISTORY_URL должен быть HTTP URL.");
+    }
+
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
-    var student = new StudentClient(http, new StudentStrategy(), firstPort, teacherUrls);
+    var student = new StudentClient(http, new StudentStrategy(), firstPort, teacherUrls, historyUrl);
     var intervalText = Environment.GetEnvironmentVariable("TRUANCY_DAY_INTERVAL_MS");
     var intervalMs = 5000;
     if (!string.IsNullOrWhiteSpace(intervalText) && (!int.TryParse(intervalText, out intervalMs) || intervalMs < 1))

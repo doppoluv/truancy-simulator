@@ -17,9 +17,14 @@ var seed = args.Length == 4 && !string.IsNullOrWhiteSpace(args[3]) ? int.Parse(a
 var random = new RandomSource(unchecked(seed + subjectNumber));
 var rule = TeacherRule.Generate(random);
 
+await using var publisher = new RabbitMqHistoryPublisher();
+await publisher.InitializeAsync();
+
 var builder = WebApplication.CreateBuilder();
 builder.Logging.SetMinimumLevel(LogLevel.Warning);
-builder.Services.AddSingleton(new TeacherService(subject, rule, random, new HttpClient { BaseAddress = historyUrl, Timeout = TimeSpan.FromSeconds(10) }));
+builder.Services.AddSingleton<IHistoryPublisher>(publisher);
+builder.Services.AddSingleton(new TeacherService(subject, rule, random,
+    new HttpClient { BaseAddress = historyUrl, Timeout = TimeSpan.FromSeconds(10) }, publisher));
 
 var app = builder.Build();
 app.Urls.Add(listenUrl.ToString());
@@ -29,7 +34,7 @@ app.MapGet("/ready", async (TeacherService teacher, CancellationToken token) =>
     await teacher.IsReadyAsync(token) ? Results.Ok() : Results.StatusCode(503));
 app.MapPost("/api/questions", async (QuestionRequest request, TeacherService teacher, CancellationToken token) =>
 {
-    if (request.Day < 1)
+    if (request.SessionId == Guid.Empty || request.Day < 1)
     {
         return Results.BadRequest();
     }
@@ -45,10 +50,6 @@ app.MapPost("/api/questions", async (QuestionRequest request, TeacherService tea
     }
     catch (HttpRequestException ex)
     {
-        if (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
-        {
-            return Results.Conflict("Результат уже записан в историю с другим значением.");
-        }
         return Results.Problem($"Сервис истории недоступен: {ex.Message}", statusCode: 503);
     }
     catch (TaskCanceledException)
