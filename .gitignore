@@ -2,5 +2,4 @@
 **/obj/
 .tools/
 .vs/
-*.md
 .env
